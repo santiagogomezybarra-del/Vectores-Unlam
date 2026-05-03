@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vectores Geométricos — Mapa Conceptual UNLaM</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+  :root {
+    --bg: #f8fafc;
+    --grid: rgba(71, 85, 105, 0.05);
+    --accent1: #0ea5e9;
+    --accent2: #f97316;
+    --accent3: #10b981;
+    --accent4: #8b5cf6;
+    --accent5: #f59e0b;
+    --text: #1e293b;
+    --muted: #64748b;
+    --card: #ffffff;
+    --border: #e2e8f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 60px 24px 40px;
+  }
+
+  .header-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--accent1);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(40px, 7vw, 72px);
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-size: 16px;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+
+  .instructions {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .instructions span { color: var(--accent1); font-weight: 600; }
+
+  .map-container {
+    position: relative;
+    z-index: 10;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  .center-node {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+
+  .center-card {
+    background: var(--card);
+    border: 2px solid var(--accent1);
+    border-radius: 24px;
+    padding: 24px 48px;
+    text-align: center;
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+  }
+  .center-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 30px -10px rgba(14,165,233,0.15);
+  }
+
+  .node-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent1);
+  }
+  .node-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .sections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 24px;
+  }
+
+  /* Expandable cards */
+  .branch-card {
+    background: var(--card);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .branch-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -8px rgba(0,0,0,0.1);
+  }
+
+  .branch-header {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s;
+  }
+  .branch-card.open .branch-header {
+    border-bottom-color: var(--border);
+  }
+
+  .branch-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .branch-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .branch-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 400;
+  }
+
+  .chevron {
+    font-size: 18px;
+    color: var(--muted);
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+  .branch-card.open .chevron {
+    transform: rotate(180deg);
+  }
+
+  .branch-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+    padding: 0 24px;
+  }
+  .branch-body.open {
+    max-height: 800px;
+    padding: 20px 24px 24px;
+  }
+
+  .sub-item {
+    margin-bottom: 16px;
+    padding-left: 14px;
+    border-left: 2px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .sub-item:last-child { margin-bottom: 0; }
+
+  .sub-item-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .sub-item-detail {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.6;
+  }
+
+  .formula {
+    display: block;
+    background: #f1f5f9;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text);
+    text-align: center;
+  }
+
+  /* Concept tags */
+  .concept-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin: 2px;
+    color: var(--muted);
+    transition: transform 0.2s;
+  }
+  .concept-tag:hover { transform: scale(1.04); }
+
+  /* Connection tags — interactive */
+  .connection-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: #f0fdf4;
+    border: 1px solid rgba(16,185,129,0.3);
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin: 3px;
+    color: var(--accent3);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+  }
+  .connection-tag:hover {
+    background: #dcfce7;
+    border-color: var(--accent3);
+    transform: scale(1.05) translateY(-1px);
+  }
+  .connection-tag.active {
+    background: #dcfce7;
+    border-color: var(--accent3);
+    box-shadow: 0 4px 12px rgba(16,185,129,0.2);
+  }
+  .conn-tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 400;
+    width: 210px;
+    text-align: center;
+    line-height: 1.5;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    z-index: 100;
+    pointer-events: none;
+  }
+  .conn-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #1e293b;
+  }
+  .connection-tag.active .conn-tooltip {
+    display: block;
+    animation: fadeUp 0.15s ease forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+
+  /* Theme colors */
+  .theme-cyan  .branch-card:hover { border-color: var(--accent1); }
+  .theme-cyan  .branch-name  { color: var(--accent1); }
+  .theme-cyan  .branch-icon  { background: rgba(14,165,233,0.1); }
+  .theme-cyan  .sub-item     { border-color: rgba(14,165,233,0.3); }
+
+  .theme-orange .branch-card:hover { border-color: var(--accent2); }
+  .theme-orange .branch-name  { color: var(--accent2); }
+  .theme-orange .branch-icon  { background: rgba(249,115,22,0.1); }
+  .theme-orange .sub-item     { border-color: rgba(249,115,22,0.3); }
+
+  .theme-green .branch-card:hover { border-color: var(--accent3); }
+  .theme-green .branch-name  { color: var(--accent3); }
+  .theme-green .branch-icon  { background: rgba(16,185,129,0.1); }
+  .theme-green .sub-item     { border-color: rgba(16,185,129,0.3); }
+
+  .theme-purple .branch-card:hover { border-color: var(--accent4); }
+  .theme-purple .branch-name  { color: var(--accent4); }
+  .theme-purple .branch-icon  { background: rgba(139,92,246,0.1); }
+  .theme-purple .sub-item     { border-color: rgba(139,92,246,0.3); }
+
+  .theme-yellow .branch-card:hover { border-color: var(--accent5); }
+  .theme-yellow .branch-name  { color: var(--accent5); }
+  .theme-yellow .branch-icon  { background: rgba(245,158,11,0.1); }
+  .theme-yellow .sub-item     { border-color: rgba(245,158,11,0.3); }
+
+  footer {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+    position: relative;
+    z-index: 10;
+  }
+
+  @media (max-width: 600px) {
+    .sections-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Álgebra y Geometría Analítica I · UNLaM</div>
+  <h1>Vectores Geométricos</h1>
+  <div class="subtitle">Guía visual de contenidos para el estudiante</div>
+  <div class="instructions"><span>▶</span> Tocá cada tarjeta para expandir sus contenidos</div>
+</header>
+
+<div class="map-container">
+
+  <div class="center-node">
+    <div class="center-card">
+      <div class="node-title">Vectores en \(\mathbb{R}^2\) y \(\mathbb{R}^3\)</div>
+      <div class="node-sub">magnitudes · operaciones · productos · geometría</div>
+    </div>
+  </div>
+
+  <div class="sections-grid">
+
+    <!-- 1. Magnitudes -->
+    <div class="branch theme-cyan">
+      <div class="branch-card" onclick="toggle(this)">
+        <div class="branch-header">
+          <div class="branch-icon">📐</div>
+          <div style="flex:1">
+            <div class="branch-name">1. Magnitudes</div>
+            <div class="branch-desc">Escalares y vectoriales</div>
+          </div>
+          <div class="chevron">⌄</div>
+        </div>
+        <div class="branch-body">
+          <div class="sub-item">
+            <div class="sub-item-name">Magnitud Escalar</div>
+            <div class="sub-item-detail">Completamente definida por un número real y su unidad. Sin dirección.<br>Ej: temperatura, masa, tiempo, distancia.</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Magnitud Vectorial</div>
+            <div class="sub-item-detail">Requiere módulo, dirección y sentido para definirse completamente.<br>Ej: fuerza, velocidad, desplazamiento.</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Vector Geométrico</div>
+            <div class="sub-item-detail">Segmento orientado con origen y extremo.</div>
+            <div class="formula">\(\vec{v} \text{ o } \vec{AB} = B - A\)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Operaciones R2 -->
+    <div class="branch theme-orange">
+      <div class="branch-card" onclick="toggle(this)">
+        <div class="branch-header">
+          <div class="branch-icon">🧭</div>
+          <div style="flex:1">
+            <div class="branch-name">2. Operaciones en \(\mathbb{R}^2\)</div>
+            <div class="branch-desc">Suma, escalar y propiedades</div>
+          </div>
+          <div class="chevron">⌄</div>
+        </div>
+        <div class="branch-body">
+          <div class="sub-item">
+            <div class="sub-item-name">Suma de Vectores</div>
+            <div class="sub-item-detail">Regla del paralelogramo o del triángulo.</div>
+            <div class="formula">\(\vec{u} + \vec{v} = (u_1+v_1,\; u_2+v_2)\)</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Producto por Escalar</div>
+            <div class="sub-item-detail">Si \(\lambda < 0\) invierte el sentido del vector.</div>
+            <div class="formula">\(\lambda \cdot \vec{v} = (\lambda v_1,\; \lambda v_2)\)</div>
+          </div>
+          <div style="margin-top:12px">
+            <span class="concept-tag">Conmutatividad</span>
+            <span class="concept-tag">Asociatividad</span>
+            <span class="concept-tag">Elemento Neutro \(\vec{0}\)</span>
+            <span class="concept-tag">Vector opuesto \(-\vec{v}\)</span>
+            <span class="concept-tag">Distributividad</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Relaciones y Norma -->
+    <div class="branch theme-green">
+      <div class="branch-card" onclick="toggle(this)">
+        <div class="branch-header">
+          <div class="branch-icon">🔗</div>
+          <div style="flex:1">
+            <div class="branch-name">3. Equivalencia · Norma · Versores</div>
+            <div class="branch-desc">Relaciones y normalización</div>
+          </div>
+          <div class="chevron">⌄</div>
+        </div>
+        <div class="branch-body">
+          <div class="sub-item">
+            <div class="sub-item-name">Equivalencia de Vectores</div>
+            <div class="sub-item-detail">Igual módulo, dirección y sentido. El punto de aplicación no importa (vectores libres).</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Paralelismo</div>
+            <div class="formula">\(\vec{u} \parallel \vec{v} \iff \vec{u} = \lambda\vec{v}, \quad \lambda \in \mathbb{R}\)</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Norma (Módulo)</div>
+            <div class="formula">\(\|\vec{v}\| = \sqrt{v_1^2 + v_2^2}\)</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Versor y Normalización</div>
+            <div class="sub-item-detail">Versor: vector unitario con \(\|\hat{v}\| = 1\).</div>
+            <div class="formula">\(\hat{v} = \dfrac{\vec{v}}{\|\vec{v}\|}, \quad \|\vec{v}\| \neq 0\)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. R3 -->
+    <div class="branch theme-purple">
+      <div class="branch-card" onclick="toggle(this)">
+        <div class="branch-header">
+          <div class="branch-icon">🌐</div>
+          <div style="flex:1">
+            <div class="branch-name">4. Espacio \(\mathbb{R}^3\)</div>
+            <div class="branch-desc">Tres dimensiones y norma</div>
+          </div>
+          <div class="chevron">⌄</div>
+        </div>
+        <div class="branch-body">
+          <div class="sub-item">
+            <div class="sub-item-name">Vectores en \(\mathbb{R}^3\)</div>
+            <div class="sub-item-detail">Cualquier vector es combinación lineal de los versores canónicos \(\hat{i}, \hat{j}, \hat{k}\).</div>
+            <div class="formula">\(\vec{v} = v_1\hat{i} + v_2\hat{j} + v_3\hat{k}\)</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Norma en \(\mathbb{R}^3\) y Propiedades</div>
+            <div class="formula">\(\|\vec{v}\| = \sqrt{v_1^2 + v_2^2 + v_3^2}\)</div>
+            <div class="sub-item-detail" style="margin-top:6px">\(\|\lambda\vec{v}\| = |\lambda|\|\vec{v}\| \quad|\quad \|\vec{v}\| \geq 0 \quad|\quad \|\vec{v}\| = 0 \iff \vec{v} = \vec{0}\)</div>
+          </div>
+          <div style="margin-top:12px">
+            <span class="concept-tag">Operaciones igual que \(\mathbb{R}^2\)</span>
+            <span class="concept-tag">Bases en \(\mathbb{R}^3\)</span>
+            <span class="concept-tag">Combinación lineal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Producto Escalar -->
+    <div class="branch theme-cyan">
+      <div class="branch-card" onclick="toggle(this)">
+        <div class="branch-header">
+          <div class="branch-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <circle cx="12" cy="12" r="3" fill="#0ea5e9" stroke="none"/>
+              <line x1="4" y1="7" x2="4" y2="17"/>
+              <line x1="20" y1="7" x2="20" y2="17"/>
+            </svg>
+          </div>
+          <div style="flex:1">
+            <div class="branch-name">5. Producto Escalar</div>
+            <div class="branch-desc">Dot product · resultado es un número</div>
+          </div>
+          <div class="chevron">⌄</div>
+        </div>
+        <div class="branch-body">
+          <div class="sub-item">
+            <div class="sub-item-name">Definición Analítica</div>
+            <div class="formula">\(\vec{u} \cdot \vec{v} = u_1v_1 + u_2v_2 + u_3v_3\)</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Ángulo entre Vectores</div>
+            <div class="formula">\(\cos\theta = \dfrac{\vec{u} \cdot \vec{v}}{\|\vec{u}\|\,\|\vec{v}\|}\)</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Proyección de \(\vec{u}\) sobre \(\vec{v}\)</div>
+            <div class="formula">\(\text{proy}_{\vec{v}}\,\vec{u} = \dfrac{\vec{u}\cdot\vec{v}}{\|\vec{v}\|^2}\cdot\vec{v}\)</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Desigualdad de Cauchy-Schwarz</div>
+            <div class="sub-item-detail">Igualdad cuando los vectores son paralelos.</div>
+            <div class="formula">\(|\vec{u}\cdot\vec{v}| \leq \|\vec{u}\|\,\|\vec{v}\|\)</div>
+          </div>
+          <div style="margin-top:12px">
+            <span class="concept-tag">Conmutatividad</span>
+            <span class="concept-tag">Bilinealidad</span>
+            <span class="concept-tag">\(\vec{u}\perp\vec{v} \iff \vec{u}\cdot\vec{v}=0\)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Producto Vectorial -->
+    <div class="branch theme-yellow">
+      <div class="branch-card" onclick="toggle(this)">
+        <div class="branch-header">
+          <div class="branch-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="19" x2="19" y2="5"/>
+              <line x1="5" y1="5" x2="19" y2="19"/>
+              <polyline points="14,5 19,5 19,10"/>
+              <polyline points="5,14 5,19 10,19"/>
+            </svg>
+          </div>
+          <div style="flex:1">
+            <div class="branch-name">6. Producto Vectorial</div>
+            <div class="branch-desc">Cross product · resultado es un vector</div>
+          </div>
+          <div class="chevron">⌄</div>
+        </div>
+        <div class="branch-body">
+          <div class="sub-item">
+            <div class="sub-item-name">Definición por Determinante (solo en \(\mathbb{R}^3\))</div>
+            <div class="formula">\(\vec{u} \times \vec{v} = \begin{vmatrix} \hat{i} & \hat{j} & \hat{k} \\ u_1 & u_2 & u_3 \\ v_1 & v_2 & v_3 \end{vmatrix}\)</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Área del Paralelogramo</div>
+            <div class="formula">\(\text{Área} = \|\vec{u} \times \vec{v}\|\)</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Propiedades</div>
+            <div class="sub-item-detail">Anticonmutativo: \(\vec{u}\times\vec{v} = -\vec{v}\times\vec{u}\)<br>El resultado es \(\perp\) a ambos vectores.</div>
+          </div>
+          <div style="margin-top:12px">
+            <span class="concept-tag">Regla de la mano derecha</span>
+            <span class="concept-tag">Anticonmutativo</span>
+            <span class="concept-tag">\(\vec{u}\times\vec{u} = \vec{0}\)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Producto Mixto -->
+    <div class="branch theme-purple">
+      <div class="branch-card" onclick="toggle(this)">
+        <div class="branch-header">
+          <div class="branch-icon">🎲</div>
+          <div style="flex:1">
+            <div class="branch-name">7. Producto Mixto · Coplanaridad</div>
+            <div class="branch-desc">Triple producto · geometría en 3D</div>
+          </div>
+          <div class="chevron">⌄</div>
+        </div>
+        <div class="branch-body">
+          <div class="sub-item">
+            <div class="sub-item-name">Definición (Triple Escalar)</div>
+            <div class="formula">\([\vec{u},\vec{v},\vec{w}] = \vec{u}\cdot(\vec{v}\times\vec{w}) = \det(\vec{u},\vec{v},\vec{w})\)</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Interpretación Geométrica — Volumen</div>
+            <div class="formula">\(\text{Volumen} = \big|[\vec{u},\vec{v},\vec{w}]\big|\)</div>
+          </div>
+          <div class="sub-item">
+            <div class="sub-item-name">Coplanaridad</div>
+            <div class="sub-item-detail">Tres vectores son coplanares si y solo si el volumen del paralelepípedo es nulo.</div>
+            <div class="formula">\([\vec{u},\vec{v},\vec{w}] = 0 \iff \text{Coplanares}\)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Conexiones Clave -->
+    <div class="branch theme-green">
+      <div class="branch-card" onclick="toggle(this)">
+        <div class="branch-header">
+          <div class="branch-icon">🗺️</div>
+          <div style="flex:1">
+            <div class="branch-name">8. Conexiones Clave</div>
+            <div class="branch-desc">Tocá cada relación para ver la explicación</div>
+          </div>
+          <div class="chevron">⌄</div>
+        </div>
+        <div class="branch-body">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+            <span class="connection-tag" onclick="toggleConn(event,this)">Norma → Versor
+              <span class="conn-tooltip">Dividir un vector por su norma da un versor (vector unitario) con la misma dirección.</span>
+            </span>
+            <span class="connection-tag" onclick="toggleConn(event,this)">Prod. Escalar → Ángulo
+              <span class="conn-tooltip">cos θ = (u⃗·v⃗)/(‖u⃗‖·‖v⃗‖). El signo indica si el ángulo es agudo, recto u obtuso.</span>
+            </span>
+            <span class="connection-tag" onclick="toggleConn(event,this)">Prod. Escalar → Proyección
+              <span class="conn-tooltip">proy = (u⃗·v⃗/‖v⃗‖²)·v⃗. Usa el producto escalar para obtener la componente en la dirección de v⃗.</span>
+            </span>
+            <span class="connection-tag" onclick="toggleConn(event,this)">Cauchy-Schwarz → |cosθ|≤1
+              <span class="conn-tooltip">|u⃗·v⃗| ≤ ‖u⃗‖·‖v⃗‖ garantiza que el coseno siempre esté entre −1 y 1.</span>
+            </span>
+            <span class="connection-tag" onclick="toggleConn(event,this)">Prod. Vectorial → Área
+              <span class="conn-tooltip">‖u⃗×v⃗‖ = área del paralelogramo. La mitad es el área del triángulo formado por los vectores.</span>
+            </span>
+            <span class="connection-tag" onclick="toggleConn(event,this)">Prod. Mixto → Volumen
+              <span class="conn-tooltip">|u⃗·(v⃗×w⃗)| = volumen del paralelepípedo definido por los tres vectores.</span>
+            </span>
+            <span class="connection-tag" onclick="toggleConn(event,this)">Prod. Mixto = 0 → Coplanar
+              <span class="conn-tooltip">Si el volumen es cero, los tres vectores están en el mismo plano → son coplanares.</span>
+            </span>
+            <span class="connection-tag" onclick="toggleConn(event,this)">Paralelismo → λv⃗
+              <span class="conn-tooltip">u⃗ ∥ v⃗ si y solo si u⃗ = λv⃗ para algún λ ∈ ℝ. Son linealmente dependientes.</span>
+            </span>
+            <span class="connection-tag" onclick="toggleConn(event,this)">⊥ ↔ Escalar = 0
+              <span class="conn-tooltip">Dos vectores son perpendiculares si y solo si su producto escalar es cero.</span>
+            </span>
+            <span class="connection-tag" onclick="toggleConn(event,this)">∥ ↔ Vectorial = 0⃗
+              <span class="conn-tooltip">Dos vectores son paralelos si y solo si su producto vectorial es el vector nulo 0⃗.</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Álgebra y Geometría Analítica I · UNLaM · Vectores Geométricos
+</footer>
+
+<script>
+  function toggle(card) {
+    const body = card.querySelector('.branch-body');
+    card.classList.toggle('open');
+    body.classList.toggle('open');
+  }
+
+  function toggleConn(event, tag) {
+    event.stopPropagation();
+    const all = document.querySelectorAll('.connection-tag');
+    all.forEach(t => { if (t !== tag) t.classList.remove('active'); });
+    tag.classList.toggle('active');
+  }
+
+  // Auto-open first card
+  setTimeout(() => {
+    const first = document.querySelector('.branch-card');
+    if (first) toggle(first);
+  }, 600);
+</script>
+</body>
+</html>
